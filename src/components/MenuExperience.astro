@@ -70,6 +70,7 @@ const normalizar = (texto: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
+console.log(menu.nombre)
 ---
 
 <Layout title={menu.tituloPagina} description={menu.descripcionSeo}>
@@ -155,7 +156,7 @@ const normalizar = (texto: string) =>
                   fetchpriority="high"
                   decoding="async"
                   class="w-full h-full object-cover"
-                  transition:name={menu.nombre=="portada-Hidrocálido" ? `portada-Hidrocálido` :`portada-${menu.nombre}`}
+                  transition:name={menu.nombre=="Legado Hidrocálido" ? `portada-Hidrocálido` :`portada-${menu.nombre}`}
                 />
               </picture>
             </figure>
