@@ -1,0 +1,810 @@
+---
+import Layout from '../layouts/Layout.astro';
+import MenuNavbar from './MenuNavbar.astro';
+import DishCard from './DishCard.astro';
+import Footer from './Footer.astro';
+import FloatingWhatsApp from './FloatingWhatsApp.astro';
+import {
+  formatearPrecio,
+  listaMenusNavegacion,
+  obtenerPlatillosActivos,
+  type ConfiguracionMenu,
+  type Platillo,
+} from '../data/menus';
+
+interface Props {
+  menu: ConfiguracionMenu;
+  incluirDecimales?: boolean;
+}
+
+const { menu, incluirDecimales = true } = Astro.props;
+
+const whatsappPhone = '525566294454';
+const whatsappMessage = encodeURIComponent(
+  `¡Hola APAPACHO! Estuve viendo el menú de ${menu.nombre} y me gustaría reservar una mesa.`
+);
+const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${whatsappMessage}`;
+const mapsUrl = 'https://maps.app.goo.gl/FgUjnRGGR16cpcux5';
+const facebookUrl = 'https://www.facebook.com/apapacho777?locale=es_LA';
+const instagramUrl = 'https://www.instagram.com/apapacho_hidrocalido?xtok=cjI2cGt2ZnFxbDg=';
+
+const platillosActivos = obtenerPlatillosActivos(menu);
+const categoriasOrdenadas = [...menu.categorias].sort((a, b) => a.orden - b.orden);
+
+const secciones = categoriasOrdenadas
+  .map((cat) => {
+    const items = platillosActivos.filter((p) => p.categoriaId === cat.id);
+    // Agrupar por subdivisión preservando el orden de aparición
+    const subdivisionesMap = new Map<string, Platillo[]>();
+    for (const item of items) {
+      const clave = item.subdivision ?? '';
+      if (!subdivisionesMap.has(clave)) subdivisionesMap.set(clave, []);
+      subdivisionesMap.get(clave)!.push(item);
+    }
+    return {
+      ...cat,
+      items,
+      subdivisiones: Array.from(subdivisionesMap.entries()),
+    };
+  })
+  .filter((sec) => sec.items.length > 0);
+
+const otrosMenus = listaMenusNavegacion.filter((m) => m.slug !== menu.slug);
+
+const heroFondo =
+  menu.acento === 'ladrillo'
+    ? 'from-apapacho-profundo via-[#3A2822] to-apapacho-profundo'
+    : menu.acento === 'oro'
+      ? 'from-apapacho-profundo via-[#283B3C] to-apapacho-profundo'
+      : 'from-apapacho-profundo via-[#253B3D] to-apapacho-profundo';
+
+const heroAcentoTexto =
+  menu.acento === 'ladrillo'
+    ? 'text-apapacho-ladrillo'
+    : menu.acento === 'oro'
+      ? 'text-apapacho-oro'
+      : 'text-apapacho-oro';
+
+const normalizar = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+---
+
+<Layout title={menu.tituloPagina} description={menu.descripcionSeo}>
+  <MenuNavbar activeMenu={menu.slug} whatsappUrl={whatsappUrl} />
+
+  <main data-menu-app data-menu-slug={menu.slug}>
+    <!-- Cabecera Editorial del Menú -->
+    <section
+      class:list={[
+        'relative overflow-hidden bg-gradient-to-br text-apapacho-arena border-b border-apapacho-oro/40',
+        heroFondo,
+      ]}
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div class="lg:col-span-8 space-y-4 text-center lg:text-left">
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-apapacho-blanco font-normal leading-[1.1] tracking-tight">
+              Menú de <span class:list={['font-semibold', heroAcentoTexto]}>{menu.nombre}</span>
+            </h1>
+
+            <p class="font-sc text-sm sm:text-base tracking-wide text-apapacho-oro font-semibold">
+              {menu.subtitulo}
+            </p>
+
+            <p class="font-serif italic text-xl sm:text-2xl text-apapacho-arena/90">
+              {menu.lema}
+            </p>
+
+            <p class="text-base sm:text-lg text-apapacho-arena/85 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              {menu.introduccion}
+            </p>
+
+            <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-sm sm:text-base text-apapacho-arena/80">
+              <span class="inline-flex items-center gap-2">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.8"
+                  stroke="currentColor"
+                  class="w-4 h-4 text-apapacho-oro shrink-0"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                  />
+                </svg>
+                <span>{menu.horario}</span>
+              </span>
+              <span class="inline-flex items-center gap-2 tabular-nums">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.8"
+                  stroke="currentColor"
+                  class="w-4 h-4 text-apapacho-oro shrink-0"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"
+                  />
+                </svg>
+                <span>{platillosActivos.length} opciones en carta · Precios en MXN</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Portada Original de la Carta -->
+          <div class="lg:col-span-4 flex justify-center lg:justify-end">
+            <figure class="w-44 sm:w-52 lg:w-56 aspect-[17/22] rounded-2xl overflow-hidden border-2 border-apapacho-oro/60 shadow-warm-lg bg-apapacho-profundo/60">
+              <picture>
+                <source srcset={menu.portadaWebp} type="image/webp" />
+                <img
+                  src={menu.portadaFallback}
+                  alt={`Portada oficial del menú ${menu.nombre} de Restaurante Apapacho`}
+                  width="440"
+                  height="570"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="w-full h-full object-cover"
+                  transition:name={menu.nombre=="portada-Hidrocálido" ? `portada-Hidrocálido` :`portada-${menu.nombre}`}
+                />
+              </picture>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra Sticky de Buscador y Navegación Rápida por Categorías -->
+    <section
+      aria-label="Buscador y filtros de categoría"
+      class="sticky top-[4.75rem] z-30 bg-apapacho-arena/95 backdrop-blur-md border-b border-apapacho-oro/40 shadow-sm"
+    >
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+          <!-- Buscador en tiempo real -->
+          <div class="relative flex-1 max-w-xl">
+            <label for="menu-search-input" class="sr-only">
+              Buscar platillos en el menú de {menu.nombre}
+            </label>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.8"
+              stroke="currentColor"
+              class="pointer-events-none w-5 h-5 text-apapacho-mayolico absolute left-4 top-1/2 -translate-y-1/2"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+              />
+            </svg>
+            <input
+              id="menu-search-input"
+              type="search"
+              autocomplete="off"
+              placeholder={`Buscar en ${menu.nombre} por nombre o ingrediente...`}
+              data-menu-search
+              class="w-full min-h-[46px] pl-11 pr-11 py-2.5 rounded-full bg-apapacho-blanco text-apapacho-profundo placeholder:text-apapacho-profundo/55 border border-apapacho-oro/55 focus:border-apapacho-mayolico focus:ring-2 focus:ring-apapacho-mayolico/20 focus:outline-none text-base font-sans transition-all"
+            />
+            <button
+              type="button"
+              data-search-clear
+              aria-label="Limpiar búsqueda"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full items-center justify-center text-apapacho-profundo/70 hover:text-apapacho-profundo hover:bg-apapacho-arena transition-colors"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="2"
+                stroke="currentColor"
+                class="w-4 h-4"
+                aria-hidden="true"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Contador de resultados en vivo -->
+          <p
+            data-menu-count
+            aria-live="polite"
+            class="text-sm sm:text-base font-serif text-apapacho-profundo/80 tabular-nums shrink-0"
+          >
+            Mostrando <strong class="text-apapacho-profundo font-semibold">{platillosActivos.length}</strong> de{' '}
+            {platillosActivos.length} opciones
+          </p>
+        </div>
+
+        <!-- Pills de Categorías (solo si el menú tiene más de 1 categoría) -->
+        {
+          secciones.length > 1 && (
+            <div
+              role="tablist"
+              aria-label={`Categorías del menú de ${menu.nombre}`}
+              class="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 menu-scrollbar"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-category-filter="all"
+                class="menu-filter-pill is-active min-h-[40px] px-4 py-1.5 rounded-full font-serif text-sm sm:text-base border transition-all duration-200 shrink-0 inline-flex items-center gap-2 cursor-pointer"
+              >
+                <span>Todo el menú</span>
+                <span class="text-xs opacity-80 tabular-nums">({platillosActivos.length})</span>
+              </button>
+
+              {secciones.map((sec) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-category-filter={sec.id}
+                  class="menu-filter-pill min-h-[40px] px-4 py-1.5 rounded-full font-serif text-sm sm:text-base border transition-all duration-200 shrink-0 inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <span>{sec.nombre}</span>
+                  <span class="text-xs opacity-75 tabular-nums">({sec.items.length})</span>
+                </button>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- Catálogo de Categorías y Platillos -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16 sm:space-y-20">
+      <!-- Estado Vacío (Sin coincidencias en el buscador) -->
+      <div
+        data-empty-state
+        class="hidden text-center max-w-lg mx-auto py-14 px-6 sm:px-10 rounded-3xl bg-apapacho-blanco border border-apapacho-oro/50 shadow-warm"
+      >
+        <div class="w-14 h-14 mx-auto mb-5 rounded-2xl bg-apapacho-arena border border-apapacho-oro/45 text-apapacho-mayolico flex items-center justify-center">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.6"
+            stroke="currentColor"
+            class="w-7 h-7"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
+            />
+          </svg>
+        </div>
+        <h2 class="font-serif text-2xl sm:text-3xl text-apapacho-profundo font-semibold">
+          No encontramos coincidencias
+        </h2>
+        <p class="mt-2.5 text-base sm:text-lg text-apapacho-profundo/80 leading-relaxed">
+          No hay platillos que coincidan con <strong data-empty-query class="text-apapacho-profundo"></strong> en la
+          selección actual. Prueba con otro término o revisa toda la carta.
+        </p>
+        <button
+          type="button"
+          data-reset-filters
+          class="mt-6 btn min-h-[46px] h-auto px-7 py-2.5 rounded-full bg-apapacho-mayolico hover:bg-apapacho-profundo text-apapacho-blanco border-none font-serif text-base font-normal shadow-warm transition-colors"
+        >
+          Ver todos los platillos
+        </button>
+      </div>
+
+      <!-- Secciones de Categorías -->
+      <div data-menu-sections class="space-y-16 sm:space-y-20">
+        {
+          secciones.map((sec) => (
+            <section
+              id={`seccion-${sec.id}`}
+              data-menu-section={sec.id}
+              aria-labelledby={`heading-${sec.id}`}
+              class="scroll-mt-44 transition-opacity duration-300"
+            >
+              {/* Encabezado de Categoría */}
+              <div class="mb-8 sm:mb-10 pb-4 border-b border-apapacho-oro/40 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                  <h2
+                    id={`heading-${sec.id}`}
+                    class="font-serif text-3xl sm:text-4xl text-apapacho-profundo font-semibold leading-tight"
+                  >
+                    {sec.nombre}
+                  </h2>
+                  {sec.subtitulo && (
+                    <p class="mt-1.5 text-base sm:text-lg text-apapacho-profundo/80">{sec.subtitulo}</p>
+                  )}
+                </div>
+                <span
+                  data-section-count={sec.id}
+                  class="font-sc text-xs sm:text-sm tracking-wider text-apapacho-mayolico font-semibold tabular-nums shrink-0"
+                >
+                  {sec.items.length} {sec.items.length === 1 ? 'opción' : 'opciones'}
+                </span>
+              </div>
+
+              {/* Modo 1: Cuadrícula de Tarjetas Visuales */}
+              {sec.presentacion === 'tarjetas' && (
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+                  {sec.items.map((platillo, idx) => {
+                    const esUltimoDestacadoLegado =
+                      menu.slug === 'legado-hidrocalido' && idx === sec.items.length - 1 && sec.items.length % 2 === 1;
+                    return (
+                      <DishCard
+                        platillo={platillo}
+                        acento={menu.acento}
+                        incluirDecimales={incluirDecimales}
+                        anchoCompleto={esUltimoDestacadoLegado}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Modo 2: Lista Editorial Agrupada por Subdivisiones (Bebidas, Coctelería, Destilados, Vinos) */}
+              {sec.presentacion === 'lista' && (
+                <div class="space-y-8">
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+                    {sec.subdivisiones
+                      .filter(([, subItems]) => !subItems.every((it) => it.destacado))
+                      .map(([subNombre, subItems]) => (
+                        <div
+                          data-subdivision-box
+                          class="menu-reveal bg-apapacho-blanco border border-apapacho-oro/45 rounded-3xl p-6 sm:p-8 shadow-warm"
+                        >
+                          {subNombre && (
+                            <h3 class="font-sc text-lg sm:text-xl tracking-wider text-apapacho-mayolico font-semibold pb-3 mb-4 border-b border-apapacho-oro/35">
+                              {subNombre}
+                            </h3>
+                          )}
+                          <ul class="divide-y divide-apapacho-oro/20">
+                            {subItems
+                              .filter((it) => !it.destacado)
+                              .map((item) => {
+                                const searchKey = normalizar(
+                                  `${item.nombre} ${item.descripcion ?? ''} ${item.categoria} ${item.subdivision ?? ''}`
+                                );
+                                return (
+                                  <li
+                                    data-dish-card
+                                    data-category={item.categoriaId}
+                                    data-search={searchKey}
+                                    class="py-3.5 first:pt-0 last:pb-0 transition-colors"
+                                  >
+                                    <div class="flex items-baseline justify-between gap-3">
+                                      <span class="font-serif text-lg sm:text-xl font-semibold text-apapacho-profundo leading-snug">
+                                        {item.nombre}
+                                      </span>
+                                      <span
+                                        aria-hidden="true"
+                                        class="hidden sm:block flex-1 border-b border-dotted border-apapacho-oro/55 mx-1 -translate-y-1"
+                                      />
+                                      <span class="font-serif text-lg sm:text-xl font-semibold text-apapacho-mayolico tabular-nums shrink-0">
+                                        {formatearPrecio(item.precio, incluirDecimales)}
+                                      </span>
+                                    </div>
+                                    {item.descripcion && (
+                                      <p class="mt-1 text-sm sm:text-base text-apapacho-profundo/80 leading-relaxed">
+                                        {item.descripcion}
+                                      </p>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                          </ul>
+                        </div>
+                      ))}
+                  </div>
+
+                  {/* Experiencias Especiales dentro de Bebidas (como Apapacha-Té) */}
+                  {sec.items
+                    .filter((it) => it.destacado)
+                    .map((exp) => {
+                      const searchKey = normalizar(
+                        `${exp.nombre} ${exp.descripcion ?? ''} ${exp.nota ?? ''} ${exp.categoria} ${exp.subdivision ?? ''}`
+                      );
+                      return (
+                        <article
+                          data-dish-card
+                          data-category={exp.categoriaId}
+                          data-search={searchKey}
+                          class="menu-reveal bg-apapacho-profundo text-apapacho-arena border-2 border-apapacho-oro rounded-3xl p-7 sm:p-10 shadow-warm-lg"
+                        >
+                          <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                            <div class="space-y-3 max-w-3xl">
+                              <p class="font-sc text-xs sm:text-sm tracking-[0.14em] text-apapacho-oro font-semibold">
+                                {exp.subdivision ?? 'Experiencia Especial'}
+                              </p>
+                              <h3 class="font-serif text-3xl sm:text-4xl text-apapacho-blanco font-semibold leading-tight">
+                                {exp.nombre}
+                              </h3>
+                              {exp.descripcion && (
+                                <p class="text-base sm:text-lg text-apapacho-arena/90 leading-relaxed">
+                                  {exp.descripcion}
+                                </p>
+                              )}
+                              {exp.nota && (
+                                <p class="text-sm sm:text-base italic font-serif text-apapacho-oro/95 pt-1">
+                                  ({exp.nota})
+                                </p>
+                              )}
+                            </div>
+                            <div class="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end justify-between gap-4 shrink-0">
+                              <span class="font-serif text-2xl sm:text-3xl font-semibold text-apapacho-profundo bg-apapacho-oro px-5 py-2 rounded-2xl tabular-nums">
+                                {formatearPrecio(exp.precio, incluirDecimales)}
+                              </span>
+                              <a
+                                href={whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-2 font-serif text-base text-apapacho-arena hover:text-apapacho-oro underline underline-offset-4 transition-colors min-h-[44px]"
+                              >
+                                <span>Consultar disponibilidad</span>
+                                <span aria-hidden="true">→</span>
+                              </a>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                </div>
+              )}
+
+              {/* Modo 3: Experiencia Destacada (ej. Paquetenamores en Cueva) */}
+              {sec.presentacion === 'destacado' && (
+                <div class="space-y-6">
+                  {sec.items.map((exp) => {
+                    const searchKey = normalizar(
+                      `${exp.nombre} ${exp.descripcion ?? ''} ${exp.nota ?? ''} ${exp.categoria}`
+                    );
+                    return (
+                      <article
+                        data-dish-card
+                        data-category={exp.categoriaId}
+                        data-search={searchKey}
+                        class="menu-reveal bg-apapacho-profundo text-apapacho-arena border-2 border-apapacho-oro rounded-3xl overflow-hidden shadow-warm-lg grid grid-cols-1 lg:grid-cols-12"
+                      >
+                        {exp.imagen && (
+                          <figure class="lg:col-span-5 relative min-h-[260px] bg-apapacho-profundo overflow-hidden">
+                            <img
+                              src={exp.imagen}
+                              alt={exp.imagenAlt ?? exp.nombre}
+                              width="900"
+                              height="675"
+                              loading="lazy"
+                              decoding="async"
+                              class="w-full h-full object-cover"
+                            />
+                            <div class="absolute inset-0 bg-gradient-to-t from-apapacho-profundo/60 via-transparent to-transparent" />
+                          </figure>
+                        )}
+                        <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between gap-6">
+                          <div class="space-y-3">
+                            <p class="font-sc text-xs sm:text-sm tracking-[0.14em] text-apapacho-oro font-semibold">
+                              Experiencia Romántica en La Casona
+                            </p>
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                              <h3 class="font-serif text-3xl sm:text-4xl text-apapacho-blanco font-semibold leading-tight">
+                                {exp.nombre}
+                              </h3>
+                              <span class="font-serif text-2xl sm:text-3xl font-semibold text-apapacho-profundo bg-apapacho-oro px-5 py-1.5 rounded-2xl tabular-nums">
+                                {formatearPrecio(exp.precio, incluirDecimales)}
+                              </span>
+                            </div>
+                            {exp.descripcion && (
+                              <p class="text-lg text-apapacho-arena/90 leading-relaxed pt-1">{exp.descripcion}</p>
+                            )}
+                            {exp.nota && (
+                              <p class="text-sm sm:text-base italic font-serif text-apapacho-oro/90">{exp.nota}</p>
+                            )}
+                          </div>
+                          <div>
+                            <a
+                              href={whatsappUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="btn min-h-[48px] h-auto py-3 px-7 rounded-full bg-apapacho-ladrillo hover:bg-apapacho-oro text-apapacho-profundo border-none font-serif text-lg font-semibold shadow-warm transition-colors"
+                            >
+                              Reservar experiencia en cueva
+                            </a>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          ))
+        }
+      </div>
+
+      <!-- Slot opcional para secciones adicionales propias de un menú (ej. Autoras en Legado Hidrocálido) -->
+      <slot name="extra-section" />
+
+      <!-- Navegación Cruzada a los Otros Menús de Apapacho -->
+      <section
+        aria-labelledby="otros-menus-heading"
+        class="pt-12 border-t border-apapacho-oro/40"
+      >
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-apapacho-blanco border border-apapacho-oro/45 rounded-3xl p-7 sm:p-9 shadow-warm">
+          <div>
+            <h2 id="otros-menus-heading" class="font-serif text-2xl sm:text-3xl text-apapacho-profundo font-semibold">
+              Explora nuestras otras cartas
+            </h2>
+            <p class="text-base text-apapacho-profundo/80 mt-1">
+              Cada momento del día en La Casona tiene su propia experiencia gastronómica.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            {
+              otrosMenus.map((otro) => (
+                <a
+                  href={otro.ruta}
+                  class="btn min-h-[46px] h-auto py-2.5 px-6 rounded-full bg-apapacho-arena hover:bg-apapacho-mayolico text-apapacho-profundo hover:text-apapacho-blanco border border-apapacho-oro/60 hover:border-apapacho-mayolico font-serif text-base font-normal transition-all duration-200"
+                >
+                  <span>Menú {otro.nombre}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              ))
+            }
+            <a
+              href="/"
+              class="btn min-h-[46px] h-auto py-2.5 px-5 rounded-full bg-transparent hover:bg-apapacho-profundo text-apapacho-profundo hover:text-apapacho-arena border border-apapacho-profundo/40 font-serif text-base font-normal transition-colors"
+            >
+              Inicio
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <Footer
+    facebookUrl={facebookUrl}
+    mapsUrl={mapsUrl}
+    whatsappUrl={whatsappUrl}
+    instagramUrl={instagramUrl}
+  />
+
+  <FloatingWhatsApp whatsappUrl={whatsappUrl} />
+</Layout>
+
+<script>
+  function initMenuPage() {
+    const root = document.querySelector<HTMLElement>('[data-menu-app]');
+    if (!root || root.dataset.initialized === 'true') return;
+    root.dataset.initialized = 'true';
+
+    const searchInput = root.querySelector<HTMLInputElement>('[data-menu-search]');
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-search-clear]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-filters]');
+    const countEl = root.querySelector<HTMLElement>('[data-menu-count]');
+    const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
+    const emptyQuery = root.querySelector<HTMLElement>('[data-empty-query]');
+    const filterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-category-filter]'));
+    const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-menu-section]'));
+    const allItems = Array.from(root.querySelectorAll<HTMLElement>('[data-dish-card]'));
+
+    let activeCategory = 'all';
+    const totalCount = allItems.length;
+
+    const normalizeText = (str: string) =>
+      str
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    const applyFilters = (animate = false) => {
+      const rawQuery = searchInput?.value ?? '';
+      const query = normalizeText(rawQuery);
+
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', rawQuery.length === 0);
+        clearBtn.classList.toggle('inline-flex', rawQuery.length > 0);
+      }
+
+      let visibleTotal = 0;
+
+      sections.forEach((section) => {
+        const secId = section.dataset.menuSection ?? '';
+        const matchesCategory = activeCategory === 'all' || activeCategory === secId;
+
+        if (!matchesCategory) {
+          section.classList.add('hidden');
+          return;
+        }
+
+        const sectionItems = Array.from(section.querySelectorAll<HTMLElement>('[data-dish-card]'));
+        let sectionVisible = 0;
+
+        sectionItems.forEach((item) => {
+          const haystack = item.dataset.search ?? '';
+          const matchesQuery = query === '' || haystack.includes(query);
+          item.classList.toggle('hidden', !matchesQuery);
+          if (matchesQuery) {
+            sectionVisible += 1;
+            visibleTotal += 1;
+            if (animate) {
+              item.classList.remove('menu-switch-anim');
+              void item.offsetWidth;
+              item.classList.add('menu-switch-anim');
+            }
+          }
+        });
+
+        // Ocultar cajas de subdivisión vacías dentro de listas de bebidas/vinos
+        const subBoxes = Array.from(section.querySelectorAll<HTMLElement>('[data-subdivision-box]'));
+        subBoxes.forEach((box) => {
+          const visibleInBox = box.querySelectorAll('[data-dish-card]:not(.hidden)').length;
+          box.classList.toggle('hidden', visibleInBox === 0);
+        });
+
+        section.classList.toggle('hidden', sectionVisible === 0);
+
+        const secCounter = section.querySelector<HTMLElement>(`[data-section-count="${secId}"]`);
+        if (secCounter) {
+          secCounter.textContent = `${sectionVisible} ${sectionVisible === 1 ? 'opción' : 'opciones'}`;
+        }
+      });
+
+      if (countEl) {
+        countEl.innerHTML = `Mostrando <strong class="text-apapacho-profundo font-semibold">${visibleTotal}</strong> de ${totalCount} opciones`;
+      }
+
+      if (emptyState) {
+        const isEmpty = visibleTotal === 0;
+        emptyState.classList.toggle('hidden', !isEmpty);
+        if (emptyQuery) {
+          emptyQuery.textContent = rawQuery ? `“${rawQuery}”` : 'esta categoría';
+        }
+      }
+    };
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.categoryFilter ?? 'all';
+        filterButtons.forEach((b) => {
+          const isSelected = b === btn;
+          b.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          b.classList.toggle('is-active', isSelected);
+        });
+        applyFilters(true);
+      });
+    });
+
+    searchInput?.addEventListener('input', () => applyFilters(false));
+
+    clearBtn?.addEventListener('click', () => {
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      applyFilters(false);
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      activeCategory = 'all';
+      filterButtons.forEach((b) => {
+        const isAll = b.dataset.categoryFilter === 'all';
+        b.setAttribute('aria-selected', isAll ? 'true' : 'false');
+        b.classList.toggle('is-active', isAll);
+      });
+      applyFilters(true);
+    });
+
+    // Animaciones discretas de entrada al hacer scroll (respetando prefers-reduced-motion)
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealTargets = Array.from(root.querySelectorAll<HTMLElement>('.menu-reveal'));
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      revealTargets.forEach((el) => el.classList.add('is-visible'));
+    } else {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: '0px 0px -40px 0px', threshold: 0.06 }
+      );
+
+      revealTargets.forEach((el, index) => {
+        el.style.setProperty('--reveal-delay', `${Math.min((index % 3) * 55, 165)}ms`);
+        observer.observe(el);
+      });
+    }
+  }
+
+  initMenuPage();
+  document.addEventListener('astro:page-load', initMenuPage);
+</script>
+
+<style is:global>
+  .menu-filter-pill {
+    background-color: rgba(255, 255, 255, 0.85);
+    color: var(--color-gris-profundo);
+    border-color: rgba(194, 158, 103, 0.55);
+  }
+
+  .menu-filter-pill:hover {
+    background-color: rgba(194, 158, 103, 0.22);
+    border-color: var(--color-adobe);
+  }
+
+  .menu-filter-pill.is-active {
+    background-color: var(--color-gris-profundo);
+    color: var(--color-arena-suave);
+    border-color: var(--color-gris-profundo);
+    font-weight: 600;
+    box-shadow: 0 6px 16px -6px rgba(33, 33, 33, 0.28);
+  }
+
+  .menu-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-oro) transparent;
+  }
+
+  /* Entrada suave al hacer scroll */
+  .menu-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  .menu-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Transición suave al filtrar categoría */
+  @keyframes menuSwitchFade {
+    from {
+      opacity: 0.35;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .menu-switch-anim {
+    animation: menuSwitchFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    .menu-switch-anim {
+      animation: none !important;
+    }
+  }
+</style>

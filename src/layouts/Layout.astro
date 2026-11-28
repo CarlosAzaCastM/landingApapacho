@@ -52,6 +52,7 @@ const schemaOrg = {
     reviewCount: '180',
   },
 };
+import { ClientRouter } from 'astro:transitions';
 ---
 
 <!doctype html>
@@ -111,6 +112,7 @@ const schemaOrg = {
 
     <!-- Datos Estructurados SEO Local -->
     <script type="application/ld+json" set:html={JSON.stringify(schemaOrg)} />
+    <ClientRouter />
   </head>
   <body class="bg-apapacho-arena text-apapacho-profundo font-sans antialiased selection:bg-apapacho-mayolico selection:text-apapacho-blanco">
     <slot />

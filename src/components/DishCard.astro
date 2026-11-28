@@ -1,0 +1,230 @@
+---
+import { formatearPrecio, type Platillo } from '../data/menus';
+
+interface Props {
+  platillo: Platillo;
+  acento: 'ladrillo' | 'mayolico' | 'oro';
+  incluirDecimales?: boolean;
+  anchoCompleto?: boolean;
+}
+
+const { platillo, acento, incluirDecimales = true, anchoCompleto = false } = Astro.props;
+
+const tieneImagen = Boolean(platillo.imagen) && platillo.tipoImagen !== 'pendiente';
+const precioTexto = formatearPrecio(platillo.precio, incluirDecimales);
+
+const textoBusqueda = [
+  platillo.nombre,
+  platillo.descripcion ?? '',
+  platillo.categoria,
+  platillo.subdivision ?? '',
+  platillo.nota ?? '',
+  ...(platillo.autoras?.map((a) => a.nombre) ?? []),
+]
+  .join(' ')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase();
+
+const acentoBordeHover =
+  acento === 'ladrillo'
+    ? 'hover:border-apapacho-ladrillo/80'
+    : acento === 'oro'
+      ? 'hover:border-apapacho-adobe'
+      : 'hover:border-apapacho-mayolico';
+
+const acentoPrecio =
+  acento === 'ladrillo'
+    ? 'text-apapacho-profundo bg-apapacho-arena border-apapacho-ladrillo/40'
+    : acento === 'oro'
+      ? 'text-apapacho-mayolico bg-apapacho-arena border-apapacho-oro/55'
+      : 'text-apapacho-mayolico bg-apapacho-arena border-apapacho-oro/50';
+---
+
+<article
+  data-dish-card
+  data-category={platillo.categoriaId}
+  data-search={textoBusqueda}
+  class:list={[
+    'menu-reveal group relative rounded-3xl overflow-hidden transition-all duration-300 ease-out flex flex-col justify-between',
+    tieneImagen
+      ? `bg-apapacho-blanco border border-apapacho-oro/45 shadow-warm hover:shadow-warm-lg hover:-translate-y-1 ${acentoBordeHover}`
+      : `bg-apapacho-blanco border border-apapacho-oro/50 shadow-sm hover:shadow-warm hover:-translate-y-0.5 ${acentoBordeHover}`,
+    platillo.destacado && !tieneImagen && 'ring-1 ring-apapacho-oro/60',
+    anchoCompleto && 'lg:col-span-2',
+  ]}
+>
+  {
+    tieneImagen ? (
+      <div class:list={['flex flex-col h-full', anchoCompleto && 'lg:flex-row']}>
+        <!-- Fotografía del Platillo -->
+        <figure
+          class:list={[
+            'relative overflow-hidden shrink-0',
+            platillo.menu === 'legado-hidrocalido'
+              ? 'bg-apapacho-blanco border-b lg:border-b-0 lg:border-r border-apapacho-oro/25'
+              : 'bg-apapacho-profundo/95',
+            anchoCompleto ? 'aspect-[4/3] lg:aspect-auto lg:w-[46%]' : 'aspect-[4/3] w-full',
+          ]}
+        >
+          <img
+            src={platillo.imagen}
+            alt={platillo.imagenAlt ?? `Fotografía del platillo ${platillo.nombre} de Restaurante Apapacho`}
+            width="900"
+            height="675"
+            loading="lazy"
+            decoding="async"
+            class:list={[
+              'w-full h-full object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]',
+              platillo.menu === 'legado-hidrocalido' ? 'object-contain p-3' : 'object-cover',
+            ]}
+          />
+          {platillo.menu !== 'legado-hidrocalido' && (
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-apapacho-profundo/30 via-transparent to-transparent" />
+          )}
+
+          {platillo.destacado && (
+            <span class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-apapacho-profundo/90 text-apapacho-oro border border-apapacho-oro/55 px-3 py-1 text-xs font-sc tracking-wider shadow-sm backdrop-blur-sm">
+              Insignia de la casa
+            </span>
+          )}
+
+          {platillo.tipoImagen === 'ia' && (
+            <span
+              title="Imagen generada por IA como referencia ilustrativa del platillo"
+              class="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-apapacho-profundo/85 text-apapacho-arena border border-apapacho-arena/25 px-2.5 py-1 text-[11px] font-sans tracking-wide backdrop-blur-sm"
+            >
+              Imagen ilustrativa
+            </span>
+          )}
+        </figure>
+
+        <!-- Cuerpo Editorial de la Tarjeta con Fotografía -->
+        <div class="p-6 sm:p-7 flex flex-col justify-between flex-1 gap-4">
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="font-serif text-2xl sm:text-[1.65rem] font-semibold text-apapacho-profundo leading-snug group-hover:text-apapacho-mayolico transition-colors">
+                {platillo.nombre}
+              </h3>
+              <span
+                class:list={[
+                  'font-serif text-lg sm:text-xl font-semibold tabular-nums px-3.5 py-1 rounded-xl border shrink-0',
+                  acentoPrecio,
+                ]}
+              >
+                {precioTexto}
+              </span>
+            </div>
+
+            {platillo.autoras && platillo.autoras.length > 0 && (
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+                {platillo.autoras.map((autora, idx) => (
+                  <>
+                    {idx > 0 && (
+                      <span class="text-apapacho-oro" aria-hidden="true">
+                        ·
+                      </span>
+                    )}
+                    <a
+                      href={`#${autora.id}`}
+                      class="inline-flex items-center gap-1 font-sc text-xs sm:text-sm tracking-wider text-apapacho-adobe hover:text-apapacho-mayolico font-semibold transition-colors"
+                    >
+                      <span>Autora: {autora.nombre}</span>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke="currentColor"
+                        class="w-3.5 h-3.5"
+                        aria-hidden="true"
+                      >
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                      </svg>
+                    </a>
+                  </>
+                ))}
+              </div>
+            )}
+
+            {platillo.descripcion && (
+              <p class="mt-3.5 text-base sm:text-[1.0625rem] text-apapacho-profundo/85 leading-relaxed">
+                {platillo.nota && (
+                  <strong class="font-serif font-semibold text-apapacho-adobe mr-1">{platillo.nota}</strong>
+                )}
+                {platillo.descripcion}
+              </p>
+            )}
+          </div>
+
+          <div class="pt-3.5 border-t border-apapacho-oro/25 flex items-center justify-between text-xs font-sc tracking-wider text-apapacho-profundo/70">
+            <span>{platillo.subdivision ?? platillo.categoria}</span>
+            <span class="text-apapacho-adobe/90">
+              {platillo.tipoImagen === 'real' ? 'Fotografía de la casa' : 'Referencia ilustrativa'}
+            </span>
+          </div>
+        </div>
+      </div>
+    ) : (
+      /* Diseño Editorial Tipográfico de Respaldo (tipoImagen === 'pendiente') */
+      <div class="relative p-6 sm:p-7 flex flex-col justify-between h-full">
+        {/* Marco ornamental interior sutil inspirado en las cartas impresas de Apapacho */}
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-2.5 rounded-[1.25rem] border border-apapacho-oro/25 transition-colors duration-300 group-hover:border-apapacho-oro/55"
+        />
+
+        <div class="relative z-10">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="font-sc text-xs tracking-[0.12em] text-apapacho-mayolico font-semibold">
+              {platillo.subdivision ?? platillo.categoria}
+            </span>
+            {platillo.destacado && (
+              <span class="inline-flex items-center rounded-full bg-apapacho-arena text-apapacho-adobe border border-apapacho-oro/50 px-2.5 py-0.5 text-[11px] font-sc tracking-wider font-semibold">
+                Especial de la casa
+              </span>
+            )}
+          </div>
+
+          <div class="flex items-start justify-between gap-4">
+            <h3 class="font-serif text-2xl sm:text-[1.65rem] font-semibold text-apapacho-profundo leading-snug group-hover:text-apapacho-mayolico transition-colors">
+              {platillo.nombre}
+            </h3>
+            <span
+              class:list={[
+                'font-serif text-lg sm:text-xl font-semibold tabular-nums px-3.5 py-1 rounded-xl border shrink-0',
+                acentoPrecio,
+              ]}
+            >
+              {precioTexto}
+            </span>
+          </div>
+
+          {/* Separador editorial con motivo de rombo clásico */}
+          <div class="flex items-center gap-3 my-4" aria-hidden="true">
+            <span class="h-px flex-1 bg-apapacho-oro/40" />
+            <svg viewBox="0 0 16 16" class="w-3 h-3 text-apapacho-oro shrink-0" fill="currentColor">
+              <path d="M8 1L15 8L8 15L1 8L8 1Z" />
+            </svg>
+            <span class="h-px flex-1 bg-apapacho-oro/40" />
+          </div>
+
+          {platillo.descripcion && (
+            <p class="text-base sm:text-[1.0625rem] text-apapacho-profundo/85 leading-relaxed">
+              {platillo.descripcion}
+            </p>
+          )}
+
+          {platillo.nota && (
+            <p class="mt-3 text-sm italic font-serif text-apapacho-adobe">{platillo.nota}</p>
+          )}
+        </div>
+
+        <div class="relative z-10 mt-6 pt-3 border-t border-apapacho-oro/20 flex items-center justify-between text-xs font-sc tracking-wider text-apapacho-profundo/65">
+          <span>Cocina de Autor · APAPACHO</span>
+          <span class="text-apapacho-adobe">Hecho al momento</span>
+        </div>
+      </div>
+    )
+  }
+</article>

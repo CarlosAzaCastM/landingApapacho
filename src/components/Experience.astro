@@ -29,7 +29,7 @@ const menus: MenuCard[] = [
       'Chilaquiles artesanales, enmoladas caseras, pan recién horneado, fruta de estación y nuestro tradicional café de puchero en el patio histórico.',
     scheduleHint: 'Todos los días desde las 8:00 a.m.',
     ctaLabel: 'Ver menú',
-    pdfUrl: 'https://drive.google.com/file/d/1OBW64wj0ddP7eTgC72ebbxVOfsiaJZ9M/view?usp=sharing',
+    pdfUrl: '/desayunos',
     coverWebp: '/optimized/portada-desayunos.webp',
     coverFallback: '/optimized/portada-desayunos.png',
     coverAlt:
@@ -45,7 +45,7 @@ const menus: MenuCard[] = [
       'Un homenaje a las raíces gastronómicas de Aguascalientes: recetas de herencia familiar inspiradas en los sabores e ingredientes endémicos de nuestros municipios.',
     scheduleHint: 'Especialidades de temporada y tradición',
     ctaLabel: 'Consultar menú',
-    pdfUrl: 'https://drive.google.com/file/d/1N3rnrUgAq4VCIAboiFM9XOuQEwyyEYVK/view?usp=sharing',
+    pdfUrl: '/legado-hidrocalido',
     coverWebp: '/optimized/portada-hidrocalido.webp',
     coverFallback: '/optimized/portada-hidrocalido.png',
     coverAlt:
@@ -61,7 +61,7 @@ const menus: MenuCard[] = [
       'Entradas para compartir en talavera, moles tradicionales, cortes selectos y platillos de autor pensados para disfrutar sin prisas en nuestra casona.',
     scheduleHint: 'Comidas y cenas todos los días',
     ctaLabel: 'Ver menú',
-    pdfUrl: 'https://drive.google.com/file/d/1-ZJ0UtI0bUCPf8ur1-x9fWeJm_O3k7Dy/view?usp=sharing',
+    pdfUrl: '/comidas',
     coverWebp: '/optimized/portada-comidas.webp',
     coverFallback: '/optimized/portada-comidas.png',
     coverAlt:
@@ -261,8 +261,6 @@ const reviews = [
               <!-- Portada Original del Menú (sin recortes ni deformación) -->
               <a
                 href={menu.pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
                 tabindex="-1"
                 aria-hidden="true"
                 class="block overflow-hidden focus:outline-none"
@@ -281,6 +279,7 @@ const reviews = [
                       height="1553"
                       loading="lazy"
                       decoding="async"
+                      transition:name={`portada-${menu.name}`}
                     />
                   </picture>
                 </figure>
@@ -326,9 +325,7 @@ const reviews = [
             >
               <a
                 href={menu.pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${menu.ctaLabel} de ${menu.name} (se abre en una nueva pestaña)`}
+                aria-label={`${menu.ctaLabel} de ${menu.name}`}
                 class:list={[
                   'btn min-h-[48px] h-auto py-3 px-5 lg:px-6 w-full rounded-full font-serif text-base lg:text-lg tracking-wide transition-all duration-300 flex items-center justify-between',
                   menu.featured
