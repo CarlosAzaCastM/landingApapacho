@@ -26,6 +26,23 @@ const buildWhatsAppLink = (message: string): string =>
  */
 export const experiencesData: ExperienceItem[] = [
   {
+    id: "exp-edson-olivares-dic",
+    title: "Edson Olivares en Vivo",
+    subtitle: "Una Noche Única: Voz en Vivo + Cena | Viernes 04 de Diciembre",
+    slug: "edson-olivares-voz-en-vivo-cena",
+    description:
+      "Disfruta de una noche única con Edson Olivares cantando para ti en La Casona. Una velada especial que combina música en vivo con nuestra cocina de autor este viernes 04 de diciembre a las 8:00 PM en el Barrio del Encino.",
+    image: "/optimized/EdsonOlivares.webp",
+    imageFallback: "/EdsonOlivares.jpeg",
+    alt: "Flyer del evento Una Noche Única con Edson Olivares cantando en vivo acompañado de cena en Apapacho La Casona, viernes 4 de diciembre a las 8:00 PM en Aguascalientes",
+    order: 1,
+    active: true,
+    link: buildWhatsAppLink(
+      "¡Hola APAPACHO! Me gustaría reservar lugar para la noche de voz en vivo + cena con Edson Olivares este viernes 04 de diciembre a las 8:00 PM.",
+    ),
+    ctaLabel: "Reservar mi lugar",
+  },
+  {
     id: "exp-cuevas",
     title: "Cuevas",
     subtitle: "Experiencia Subterránea La Casona & Los Túneles",
@@ -35,7 +52,7 @@ export const experiencesData: ExperienceItem[] = [
     image: "/optimized/apapacho-subterraneo.webp",
     imageFallback: "/apapachoSubterraneo.JPG",
     alt: "Pareja disfrutando una velada íntima con vino en las cuevas y túneles subterráneos iluminados de La Casona Apapacho en Aguascalientes",
-    order: 1,
+    order: 2,
     active: true,
     link: buildWhatsAppLink(
       "¡Hola APAPACHO! Me gustaría conocer más y consultar disponibilidad para la experiencia Cuevas (Experiencia Subterránea La Casona & Los Túneles).",
@@ -52,7 +69,7 @@ export const experiencesData: ExperienceItem[] = [
     image: "/TourLeyendas.webp",
     imageFallback: "/TourLeyendas.webp",
     alt: "Patio central iluminado de noche con arcos y corredores históricos del siglo XVIII en La Casona Apapacho, escenario del Tour de Leyenda",
-    order: 2,
+    order: 3,
     active: true,
     link: buildWhatsAppLink(
       "¡Hola APAPACHO! Me gustaría recibir información sobre el Tour de Leyenda en La Casona.",
@@ -69,7 +86,7 @@ export const experiencesData: ExperienceItem[] = [
     image: "/optimized/EventoPersonalizado.webp",
     imageFallback: "/Comidas/BENDITA COMUNION.jpeg",
     alt: "Mesa servida para evento personalizado en La Casona Apapacho con platillos de cocina de autor hidrocálida, cerámica de talavera y vino mexicano",
-    order: 3,
+    order: 4,
     active: true,
     link: buildWhatsAppLink(
       "¡Hola APAPACHO! Me interesa recibir información para realizar un Evento Personalizado en La Casona.",
@@ -86,7 +103,7 @@ export const experiencesData: ExperienceItem[] = [
     image: "/optimized/tesoro-de-la-casa.webp",
     imageFallback: "/Comidas/TESORO DE LA CASA.jpeg",
     alt: "Platillo de autor Tesoro de la Casa para noches de cata en La Casona",
-    order: 4,
+    order: 5,
     active: false,
     link: buildWhatsAppLink(
       "¡Hola APAPACHO! Me gustaría recibir información sobre las Noches de Cata.",
