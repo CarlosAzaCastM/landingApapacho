@@ -61,7 +61,7 @@ export const experiencesData: ExperienceItem[] = [
   },
   {
     id: "exp-tour-leyenda",
-    title: "Tour de Leyenda",
+    title: "Tour de Leyendas",
     subtitle: "Historias, Leyendas y Misterios de La Casona",
     slug: "tour-de-leyenda",
     description:
