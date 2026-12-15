@@ -20,6 +20,7 @@ const currentYear = new Date().getFullYear();
           <img
             src="/LogoApapacho.jpg"
             alt="Logo Apapacho"
+            data-i18n-attr="alt:footer.logoAlt"
             class="w-16 h-16 rounded-full border border-apapacho-oro shadow-md"
             width="64"
             height="64"
@@ -29,7 +30,7 @@ const currentYear = new Date().getFullYear();
         </picture>
         <div>
           <p class="font-sc text-2xl text-apapacho-blanco tracking-wide">Apapacho</p>
-          <p class="text-sm sm:text-base text-apapacho-arena/85 mt-1">
+          <p class="text-sm sm:text-base text-apapacho-arena/85 mt-1" data-i18n="footer.descripcion">
             Cocina de Autor e Hidrocálida · Dr. Jesús Díaz de León #441, Barrio del Encino
           </p>
         </div>
@@ -67,14 +68,14 @@ const currentYear = new Date().getFullYear();
           rel="noopener noreferrer"
           class="btn min-h-[44px] h-11 px-6 rounded-full bg-apapacho-ladrillo hover:bg-apapacho-oro text-apapacho-profundo border-none font-serif text-base font-semibold transition-colors"
         >
-          Reservar por WhatsApp
+          <span data-i18n="footer.reservarWhatsApp">Reservar por WhatsApp</span>
         </a>
       </div>
     </div>
 
     <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-apapacho-arena/80 text-center sm:text-left">
-      <p class="tabular-nums">© {currentYear} Restaurante APAPACHO. Todos los derechos reservados.</p>
-      <p>Aguascalientes, Ags., México · Hecho con calidez para nuestros comensales.</p>
+      <p class="tabular-nums" data-i18n="footer.derechos">© {currentYear} Restaurante APAPACHO. Todos los derechos reservados.</p>
+      <p data-i18n="footer.hechoCon">Aguascalientes, Ags., México · Hecho con calidez para nuestros comensales.</p>
     </div>
   </div>
 </footer>

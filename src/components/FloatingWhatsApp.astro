@@ -7,12 +7,13 @@ const { whatsappUrl } = Astro.props;
 ---
 
 <div class="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-50">
-  <div class="tooltip tooltip-left" data-tip="¡Reserva tu mesa por WhatsApp!">
+  <div class="tooltip tooltip-left" data-tip="¡Reserva tu mesa por WhatsApp!" data-i18n-attr="data-tip:wa.tip">
     <a
       href={whatsappUrl}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Reservar mesa en Restaurante Apapacho por WhatsApp"
+      data-i18n-attr="aria-label:wa.aria"
       class="btn btn-circle w-14 h-14 sm:w-16 sm:h-16 bg-apapacho-mayolico hover:bg-apapacho-profundo text-apapacho-blanco border-2 border-apapacho-arena shadow-warm-lg transition-transform duration-300 hover:scale-105 relative group"
     >
       <!-- Ícono SVG puro de WhatsApp -->

@@ -17,6 +17,7 @@ const { activeMenu, whatsappUrl } = Astro.props;
         href="/"
         class="flex items-center gap-3.5 group rounded-xl py-1 pr-2 focus-visible:outline-apapacho-mayolico"
         aria-label="Volver a la página principal de Apapacho"
+        data-i18n-attr="aria-label:nav.ariaVolver"
       >
         <div class="w-12 h-12 rounded-full overflow-hidden border border-apapacho-adobe/50 shadow-sm transition-transform duration-300 group-hover:scale-105 shrink-0 bg-apapacho-adobe">
           <picture>
@@ -24,6 +25,7 @@ const { activeMenu, whatsappUrl } = Astro.props;
             <img
               src="/LogoApapacho.jpg"
               alt="Emblema oficial de Restaurante Apapacho en Aguascalientes"
+              data-i18n-attr="alt:nav.logoAlt"
               class="w-full h-full object-cover"
               width="48"
               height="48"
@@ -43,12 +45,13 @@ const { activeMenu, whatsappUrl } = Astro.props;
     </div>
 
     <!-- Navegación Desktop entre Menús e Inicio -->
-    <nav class="navbar-center hidden md:flex" aria-label="Navegación de menús digitales">
+    <nav class="navbar-center hidden md:flex" aria-label="Navegación de menús digitales" data-i18n-attr="aria-label:nav.ariaNav">
       <ul class="menu menu-horizontal px-1 gap-1.5 text-base font-serif text-apapacho-profundo">
         <li>
           <a
             href="/"
             class="min-h-[44px] px-4 rounded-full hover:bg-apapacho-oro/25 hover:text-apapacho-profundo transition-colors"
+            data-i18n="nav.inicio"
           >
             Inicio
           </a>
@@ -67,6 +70,7 @@ const { activeMenu, whatsappUrl } = Astro.props;
                       ? 'bg-apapacho-profundo text-apapacho-arena font-semibold hover:bg-apapacho-profundo hover:text-apapacho-arena'
                       : 'hover:bg-apapacho-oro/25 hover:text-apapacho-profundo',
                   ]}
+                  data-i18n={`menu.${item.slug}.nombre`}
                 >
                   {item.nombre}
                 </a>
@@ -83,13 +87,13 @@ const { activeMenu, whatsappUrl } = Astro.props;
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="btn min-h-[44px] h-11 bg-apapacho-mayolico hover:bg-apapacho-profundo text-apapacho-blanco border border-apapacho-mayolico hover:border-apapacho-profundo rounded-full px-5 sm:px-6 text-base font-serif font-normal tracking-wide shadow-warm transition-all duration-300 hover:-translate-y-0.5"
+        class="btn min-h-[44px] h-11 bg-apapacho-mayolico hover:bg-apapacho-profundo text-apapacho-blanco border border-apapacho-mayolico hover:border-apapacho-profundo rounded-full px-4 sm:px-6 text-[15px] sm:text-base font-serif font-normal tracking-wide whitespace-nowrap shadow-warm transition-all duration-300 hover:-translate-y-0.5"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="currentColor"
-          class="w-4 h-4 shrink-0"
+          class="w-4 h-4 shrink-0 hidden min-[420px]:block"
           aria-hidden="true"
         >
           <path
@@ -98,7 +102,7 @@ const { activeMenu, whatsappUrl } = Astro.props;
             clip-rule="evenodd"
           />
         </svg>
-        <span>Reservar</span>
+        <span data-i18n="nav.reservar">Reservar</span>
       </a>
 
       <!-- Dropdown Mobile -->
@@ -108,6 +112,7 @@ const { activeMenu, whatsappUrl } = Astro.props;
           role="button"
           class="btn btn-ghost btn-circle min-h-[44px] min-w-[44px] text-apapacho-profundo hover:bg-apapacho-oro/25"
           aria-label="Abrir navegación de menús"
+          data-i18n-attr="aria-label:nav.ariaAbrir"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -125,12 +130,12 @@ const { activeMenu, whatsappUrl } = Astro.props;
           class="menu dropdown-content mt-3 z-50 p-3 shadow-warm-lg bg-apapacho-blanco rounded-2xl w-64 border border-apapacho-oro/40 space-y-1 text-base font-serif text-apapacho-profundo"
         >
           <li>
-            <a href="/" class="min-h-[44px] py-2.5 rounded-xl hover:bg-apapacho-arena">
+            <a href="/" class="min-h-[44px] py-2.5 rounded-xl hover:bg-apapacho-arena" data-i18n="nav.volverInicio">
               ← Volver al inicio
             </a>
           </li>
           <li class="border-t border-apapacho-oro/25 my-1 pt-1">
-            <span class="text-xs font-sc uppercase tracking-widest text-apapacho-mayolico pointer-events-none">
+            <span class="text-xs font-sc uppercase tracking-widest text-apapacho-mayolico pointer-events-none" data-i18n="nav.nuestrosMenus">
               Nuestros Menús
             </span>
           </li>
@@ -148,6 +153,7 @@ const { activeMenu, whatsappUrl } = Astro.props;
                         ? 'bg-apapacho-profundo text-apapacho-arena font-semibold'
                         : 'hover:bg-apapacho-arena',
                     ]}
+                    data-i18n={`menu.${item.slug}.nombre`}
                   >
                     {item.nombre}
                   </a>
@@ -156,7 +162,7 @@ const { activeMenu, whatsappUrl } = Astro.props;
             })
           }
           <li class="border-t border-apapacho-oro/25 mt-1 pt-1">
-            <a href="/#ubicacion" class="min-h-[44px] py-2.5 rounded-xl hover:bg-apapacho-arena">
+            <a href="/#ubicacion" class="min-h-[44px] py-2.5 rounded-xl hover:bg-apapacho-arena" data-i18n="nav.ubicacionHorarios">
               Ubicación y Horarios
             </a>
           </li>
