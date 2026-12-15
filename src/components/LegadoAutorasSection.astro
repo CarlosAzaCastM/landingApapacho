@@ -11,10 +11,11 @@ import { autorasLegado } from '../data/menus';
     <h2
       id="autoras-legado-heading"
       class="font-serif text-3xl sm:text-4xl md:text-5xl text-apapacho-mayolico font-semibold leading-tight"
+      data-i18n="autoras.titulo"
     >
       Conoce a las Autoras
     </h2>
-    <p class="font-sc text-sm tracking-wide text-apapacho-adobe font-semibold mt-2.5">
+    <p class="font-sc text-sm tracking-wide text-apapacho-adobe font-semibold mt-2.5" data-i18n="autoras.subtitulo">
       Mujeres Cocineras Tradicionales · Guardianas del Patrimonio Hidrocálido
     </p>
   </div>
@@ -30,6 +31,7 @@ import { autorasLegado } from '../data/menus';
             <img
               src={autora.imagen}
               alt={autora.imagenAlt}
+              data-i18n-attr={`alt:autora.${autora.id}.alt`}
               width="80"
               height="80"
               loading="lazy"
@@ -45,7 +47,7 @@ import { autorasLegado } from '../data/menus';
               </p>
             </div>
           </div>
-          <p class="text-base text-apapacho-profundo/85 leading-relaxed flex-1">
+          <p class="text-base text-apapacho-profundo/85 leading-relaxed flex-1" data-i18n={`autora.${autora.id}.biografia`}>
             {autora.biografia}
           </p>
         </article>
@@ -58,7 +60,7 @@ import { autorasLegado } from '../data/menus';
     <p class="font-sc text-sm sm:text-base font-semibold tracking-widest text-apapacho-adobe mb-3">
       APAPACHO · LEGADO HIDROCÁLIDO
     </p>
-    <p class="text-sm sm:text-base text-apapacho-profundo/80 leading-relaxed">
+    <p class="text-sm sm:text-base text-apapacho-profundo/80 leading-relaxed" data-i18n="autoras.creditoTexto">
       Nace de la colaboración entre Restaurante Apapacho, Aguascalientes Sí Saaabe, el Instituto Cultural de
       Aguascalientes y Mujeres Cocineras Tradicionales de la Región. Coordinado por Mayté Esparza, chef, socióloga,
       maestra en arte e innovación, y guardiana del Patrimonio Gastronómico Hidrocálido.

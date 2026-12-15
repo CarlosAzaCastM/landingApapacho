@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MenuNavbar from './MenuNavbar.astro';
+import LanguageSelector from './LanguageSelector.astro';
 import DishCard from './DishCard.astro';
 import Footer from './Footer.astro';
 import FloatingWhatsApp from './FloatingWhatsApp.astro';
@@ -15,9 +16,11 @@ import {
 interface Props {
   menu: ConfiguracionMenu;
   incluirDecimales?: boolean;
+  /** Activa el selector de idioma (Comidas, Desayunos y Legado Hidrocálido). */
+  i18n?: boolean;
 }
 
-const { menu, incluirDecimales = true } = Astro.props;
+const { menu, incluirDecimales = true, i18n = false } = Astro.props;
 
 const whatsappPhone = '525566294454';
 const whatsappMessage = encodeURIComponent(
@@ -73,10 +76,17 @@ const normalizar = (texto: string) =>
 console.log(menu.nombre)
 ---
 
-<Layout title={menu.tituloPagina} description={menu.descripcionSeo}>
+<Layout title={menu.tituloPagina} description={menu.descripcionSeo} i18n={i18n}>
   <MenuNavbar activeMenu={menu.slug} whatsappUrl={whatsappUrl} />
 
-  <main data-menu-app data-menu-slug={menu.slug}>
+  <main
+    data-menu-app
+    data-menu-slug={menu.slug}
+    data-i18n-enabled={i18n ? 'true' : undefined}
+    data-menu-nombre={menu.nombre}
+    data-menu-titulo={menu.tituloPagina}
+    data-menu-descripcion={menu.descripcionSeo}
+  >
     <!-- Cabecera Editorial del Menú -->
     <section
       class:list={[
@@ -88,18 +98,19 @@ console.log(menu.nombre)
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div class="lg:col-span-8 space-y-4 text-center lg:text-left">
             <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl text-apapacho-blanco font-normal leading-[1.1] tracking-tight">
-              Menú de <span class:list={['font-semibold', heroAcentoTexto]}>{menu.nombre}</span>
+              <span data-i18n="hero.menuDe">Menú de</span>{' '}
+              <span class:list={['font-semibold', heroAcentoTexto]} data-i18n={`menu.${menu.slug}.nombre`}>{menu.nombre}</span>
             </h1>
 
-            <p class="font-sc text-sm sm:text-base tracking-wide text-apapacho-oro font-semibold">
+            <p class="font-sc text-sm sm:text-base tracking-wide text-apapacho-oro font-semibold" data-i18n={`menu.${menu.slug}.subtitulo`}>
               {menu.subtitulo}
             </p>
 
-            <p class="font-serif italic text-xl sm:text-2xl text-apapacho-arena/90">
+            <p class="font-serif italic text-xl sm:text-2xl text-apapacho-arena/90" data-i18n={`menu.${menu.slug}.lema`}>
               {menu.lema}
             </p>
 
-            <p class="text-base sm:text-lg text-apapacho-arena/85 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            <p class="text-base sm:text-lg text-apapacho-arena/85 leading-relaxed max-w-2xl mx-auto lg:mx-0" data-i18n={`menu.${menu.slug}.introduccion`}>
               {menu.introduccion}
             </p>
 
@@ -120,7 +131,7 @@ console.log(menu.nombre)
                     d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
                   />
                 </svg>
-                <span>{menu.horario}</span>
+                <span data-i18n={`menu.${menu.slug}.horario`}>{menu.horario}</span>
               </span>
               <span class="inline-flex items-center gap-2 tabular-nums">
                 <svg
@@ -138,7 +149,7 @@ console.log(menu.nombre)
                     d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"
                   />
                 </svg>
-                <span>{platillosActivos.length} opciones en carta · Precios en MXN</span>
+                <span data-i18n="hero.opcionesPrecios" data-i18n-n={platillosActivos.length}>{platillosActivos.length} opciones en carta · Precios en MXN</span>
               </span>
             </div>
           </div>
@@ -151,6 +162,7 @@ console.log(menu.nombre)
                 <img
                   src={menu.portadaFallback}
                   alt={`Portada oficial del menú ${menu.nombre} de Restaurante Apapacho`}
+                  data-i18n-attr="alt:hero.portadaAlt"
                   width="440"
                   height="570"
                   fetchpriority="high"
@@ -168,13 +180,14 @@ console.log(menu.nombre)
     <!-- Barra Sticky de Buscador y Navegación Rápida por Categorías -->
     <section
       aria-label="Buscador y filtros de categoría"
+      data-i18n-attr="aria-label:search.ariaBarra"
       class="sticky top-[4.75rem] z-30 bg-apapacho-arena/95 backdrop-blur-md border-b border-apapacho-oro/40 shadow-sm"
     >
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3.5">
         <div class="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
           <!-- Buscador en tiempo real -->
           <div class="relative flex-1 max-w-xl">
-            <label for="menu-search-input" class="sr-only">
+            <label for="menu-search-input" class="sr-only" data-i18n="search.label">
               Buscar platillos en el menú de {menu.nombre}
             </label>
             <svg
@@ -197,6 +210,7 @@ console.log(menu.nombre)
               type="search"
               autocomplete="off"
               placeholder={`Buscar en ${menu.nombre} por nombre o ingrediente...`}
+              data-i18n-attr="placeholder:search.placeholder"
               data-menu-search
               class="w-full min-h-[46px] pl-11 pr-11 py-2.5 rounded-full bg-apapacho-blanco text-apapacho-profundo placeholder:text-apapacho-profundo/55 border border-apapacho-oro/55 focus:border-apapacho-mayolico focus:ring-2 focus:ring-apapacho-mayolico/20 focus:outline-none text-base font-sans transition-all"
             />
@@ -204,6 +218,7 @@ console.log(menu.nombre)
               type="button"
               data-search-clear
               aria-label="Limpiar búsqueda"
+              data-i18n-attr="aria-label:search.limpiar"
               class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full items-center justify-center text-apapacho-profundo/70 hover:text-apapacho-profundo hover:bg-apapacho-arena transition-colors"
             >
               <svg
@@ -220,15 +235,18 @@ console.log(menu.nombre)
             </button>
           </div>
 
-          <!-- Contador de resultados en vivo -->
-          <p
-            data-menu-count
-            aria-live="polite"
-            class="text-sm sm:text-base font-serif text-apapacho-profundo/80 tabular-nums shrink-0"
-          >
-            Mostrando <strong class="text-apapacho-profundo font-semibold">{platillosActivos.length}</strong> de{' '}
-            {platillosActivos.length} opciones
-          </p>
+          <!-- Contador de resultados en vivo + selector de idioma -->
+          <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+            <p
+              data-menu-count
+              aria-live="polite"
+              class="text-sm sm:text-base font-serif text-apapacho-profundo/80 tabular-nums"
+            >
+              Mostrando <strong class="text-apapacho-profundo font-semibold">{platillosActivos.length}</strong> de{' '}
+              {platillosActivos.length} opciones
+            </p>
+            {i18n && <LanguageSelector />}
+          </div>
         </div>
 
         <!-- Pills de Categorías (solo si el menú tiene más de 1 categoría) -->
@@ -237,6 +255,7 @@ console.log(menu.nombre)
             <div
               role="tablist"
               aria-label={`Categorías del menú de ${menu.nombre}`}
+              data-i18n-attr="aria-label:search.ariaCategorias"
               class="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 menu-scrollbar"
             >
               <button
@@ -246,7 +265,7 @@ console.log(menu.nombre)
                 data-category-filter="all"
                 class="menu-filter-pill is-active min-h-[40px] px-4 py-1.5 rounded-full font-serif text-sm sm:text-base border transition-all duration-200 shrink-0 inline-flex items-center gap-2 cursor-pointer"
               >
-                <span>Todo el menú</span>
+                <span data-i18n="search.todoElMenu">Todo el menú</span>
                 <span class="text-xs opacity-80 tabular-nums">({platillosActivos.length})</span>
               </button>
 
@@ -258,7 +277,7 @@ console.log(menu.nombre)
                   data-category-filter={sec.id}
                   class="menu-filter-pill min-h-[40px] px-4 py-1.5 rounded-full font-serif text-sm sm:text-base border transition-all duration-200 shrink-0 inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <span>{sec.nombre}</span>
+                  <span data-i18n={`cat.${menu.slug}.${sec.id}.nombre`}>{sec.nombre}</span>
                   <span class="text-xs opacity-75 tabular-nums">({sec.items.length})</span>
                 </button>
               ))}
@@ -292,17 +311,19 @@ console.log(menu.nombre)
             />
           </svg>
         </div>
-        <h2 class="font-serif text-2xl sm:text-3xl text-apapacho-profundo font-semibold">
+        <h2 class="font-serif text-2xl sm:text-3xl text-apapacho-profundo font-semibold" data-i18n="empty.titulo">
           No encontramos coincidencias
         </h2>
         <p class="mt-2.5 text-base sm:text-lg text-apapacho-profundo/80 leading-relaxed">
-          No hay platillos que coincidan con <strong data-empty-query class="text-apapacho-profundo"></strong> en la
-          selección actual. Prueba con otro término o revisa toda la carta.
+          <span data-i18n="empty.textoPre">No hay platillos que coincidan con</span>{' '}
+          <strong data-empty-query class="text-apapacho-profundo"></strong>{' '}
+          <span data-i18n="empty.textoPost">en la selección actual. Prueba con otro término o revisa toda la carta.</span>
         </p>
         <button
           type="button"
           data-reset-filters
           class="mt-6 btn min-h-[46px] h-auto px-7 py-2.5 rounded-full bg-apapacho-mayolico hover:bg-apapacho-profundo text-apapacho-blanco border-none font-serif text-base font-normal shadow-warm transition-colors"
+          data-i18n="empty.verTodos"
         >
           Ver todos los platillos
         </button>
@@ -324,11 +345,12 @@ console.log(menu.nombre)
                   <h2
                     id={`heading-${sec.id}`}
                     class="font-serif text-3xl sm:text-4xl text-apapacho-profundo font-semibold leading-tight"
+                    data-i18n={`cat.${menu.slug}.${sec.id}.nombre`}
                   >
                     {sec.nombre}
                   </h2>
                   {sec.subtitulo && (
-                    <p class="mt-1.5 text-base sm:text-lg text-apapacho-profundo/80">{sec.subtitulo}</p>
+                    <p class="mt-1.5 text-base sm:text-lg text-apapacho-profundo/80" data-i18n={`cat.${menu.slug}.${sec.id}.subtitulo`}>{sec.subtitulo}</p>
                   )}
                 </div>
                 <span
@@ -369,7 +391,7 @@ console.log(menu.nombre)
                           class="menu-reveal bg-apapacho-blanco border border-apapacho-oro/45 rounded-3xl p-6 sm:p-8 shadow-warm"
                         >
                           {subNombre && (
-                            <h3 class="font-sc text-lg sm:text-xl tracking-wider text-apapacho-mayolico font-semibold pb-3 mb-4 border-b border-apapacho-oro/35">
+                            <h3 class="font-sc text-lg sm:text-xl tracking-wider text-apapacho-mayolico font-semibold pb-3 mb-4 border-b border-apapacho-oro/35" data-i18n={`sub.${subNombre}`}>
                               {subNombre}
                             </h3>
                           )}
@@ -400,7 +422,7 @@ console.log(menu.nombre)
                                       </span>
                                     </div>
                                     {item.descripcion && (
-                                      <p class="mt-1 text-sm sm:text-base text-apapacho-profundo/80 leading-relaxed">
+                                      <p class="mt-1 text-sm sm:text-base text-apapacho-profundo/80 leading-relaxed" data-i18n={`dish.${item.id}.descripcion`}>
                                         {item.descripcion}
                                       </p>
                                     )}
@@ -428,20 +450,20 @@ console.log(menu.nombre)
                         >
                           <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
                             <div class="space-y-3 max-w-3xl">
-                              <p class="font-sc text-xs sm:text-sm tracking-[0.14em] text-apapacho-oro font-semibold">
+                              <p class="font-sc text-xs sm:text-sm tracking-[0.14em] text-apapacho-oro font-semibold" data-i18n={exp.subdivision ? `sub.${exp.subdivision}` : 'lista.experienciaEspecial'}>
                                 {exp.subdivision ?? 'Experiencia Especial'}
                               </p>
                               <h3 class="font-serif text-3xl sm:text-4xl text-apapacho-blanco font-semibold leading-tight">
                                 {exp.nombre}
                               </h3>
                               {exp.descripcion && (
-                                <p class="text-base sm:text-lg text-apapacho-arena/90 leading-relaxed">
+                                <p class="text-base sm:text-lg text-apapacho-arena/90 leading-relaxed" data-i18n={`dish.${exp.id}.descripcion`}>
                                   {exp.descripcion}
                                 </p>
                               )}
                               {exp.nota && (
                                 <p class="text-sm sm:text-base italic font-serif text-apapacho-oro/95 pt-1">
-                                  ({exp.nota})
+                                  (<span data-i18n={`dish.${exp.id}.nota`}>{exp.nota}</span>)
                                 </p>
                               )}
                             </div>
@@ -455,7 +477,7 @@ console.log(menu.nombre)
                                 rel="noopener noreferrer"
                                 class="inline-flex items-center gap-2 font-serif text-base text-apapacho-arena hover:text-apapacho-oro underline underline-offset-4 transition-colors min-h-[44px]"
                               >
-                                <span>Consultar disponibilidad</span>
+                                <span data-i18n="lista.consultar">Consultar disponibilidad</span>
                                 <span aria-hidden="true">→</span>
                               </a>
                             </div>
@@ -485,6 +507,8 @@ console.log(menu.nombre)
                             <img
                               src={exp.imagen}
                               alt={exp.imagenAlt ?? exp.nombre}
+                              data-i18n-attr={exp.imagenAlt ? `alt:dish.${exp.id}.alt` : 'alt:card.fotoAlt'}
+                              data-i18n-nombre={exp.nombre}
                               width="900"
                               height="675"
                               loading="lazy"
@@ -496,7 +520,7 @@ console.log(menu.nombre)
                         )}
                         <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between gap-6">
                           <div class="space-y-3">
-                            <p class="font-sc text-xs sm:text-sm tracking-[0.14em] text-apapacho-oro font-semibold">
+                            <p class="font-sc text-xs sm:text-sm tracking-[0.14em] text-apapacho-oro font-semibold" data-i18n="destacado.eyebrow">
                               Experiencia Romántica en La Casona
                             </p>
                             <div class="flex flex-wrap items-center justify-between gap-4">
@@ -508,10 +532,10 @@ console.log(menu.nombre)
                               </span>
                             </div>
                             {exp.descripcion && (
-                              <p class="text-lg text-apapacho-arena/90 leading-relaxed pt-1">{exp.descripcion}</p>
+                              <p class="text-lg text-apapacho-arena/90 leading-relaxed pt-1" data-i18n={`dish.${exp.id}.descripcion`}>{exp.descripcion}</p>
                             )}
                             {exp.nota && (
-                              <p class="text-sm sm:text-base italic font-serif text-apapacho-oro/90">{exp.nota}</p>
+                              <p class="text-sm sm:text-base italic font-serif text-apapacho-oro/90" data-i18n={`dish.${exp.id}.nota`}>{exp.nota}</p>
                             )}
                           </div>
                           <div>
@@ -520,6 +544,7 @@ console.log(menu.nombre)
                               target="_blank"
                               rel="noopener noreferrer"
                               class="btn min-h-[48px] h-auto py-3 px-7 rounded-full bg-apapacho-ladrillo hover:bg-apapacho-oro text-apapacho-profundo border-none font-serif text-lg font-semibold shadow-warm transition-colors"
+                              data-i18n="destacado.reservar"
                             >
                               Reservar experiencia en cueva
                             </a>
@@ -545,10 +570,10 @@ console.log(menu.nombre)
       >
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-apapacho-blanco border border-apapacho-oro/45 rounded-3xl p-7 sm:p-9 shadow-warm">
           <div>
-            <h2 id="otros-menus-heading" class="font-serif text-2xl sm:text-3xl text-apapacho-profundo font-semibold">
+            <h2 id="otros-menus-heading" class="font-serif text-2xl sm:text-3xl text-apapacho-profundo font-semibold" data-i18n="otros.titulo">
               Explora nuestras otras cartas
             </h2>
-            <p class="text-base text-apapacho-profundo/80 mt-1">
+            <p class="text-base text-apapacho-profundo/80 mt-1" data-i18n="otros.texto">
               Cada momento del día en La Casona tiene su propia experiencia gastronómica.
             </p>
           </div>
@@ -559,7 +584,7 @@ console.log(menu.nombre)
                   href={otro.ruta}
                   class="btn min-h-[46px] h-auto py-2.5 px-6 rounded-full bg-apapacho-arena hover:bg-apapacho-mayolico text-apapacho-profundo hover:text-apapacho-blanco border border-apapacho-oro/60 hover:border-apapacho-mayolico font-serif text-base font-normal transition-all duration-200"
                 >
-                  <span>Menú {otro.nombre}</span>
+                  <span data-i18n="otros.menu" data-i18n-nombre-key={`menu.${otro.slug}.nombre`} data-i18n-nombre={otro.nombre}>Menú {otro.nombre}</span>
                   <span aria-hidden="true">→</span>
                 </a>
               ))
@@ -567,6 +592,7 @@ console.log(menu.nombre)
             <a
               href="/"
               class="btn min-h-[46px] h-auto py-2.5 px-5 rounded-full bg-transparent hover:bg-apapacho-profundo text-apapacho-profundo hover:text-apapacho-arena border border-apapacho-profundo/40 font-serif text-base font-normal transition-colors"
+              data-i18n="nav.inicio"
             >
               Inicio
             </a>
@@ -585,6 +611,14 @@ console.log(menu.nombre)
 
   <FloatingWhatsApp whatsappUrl={whatsappUrl} />
 </Layout>
+
+{
+  i18n && (
+    <script>
+      import '../scripts/i18n';
+    </script>
+  )
+}
 
 <script>
   function initMenuPage() {
