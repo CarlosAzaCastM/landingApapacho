@@ -2,11 +2,14 @@
 interface Props {
   title?: string;
   description?: string;
+  /** Activa el selector de idioma (solo páginas de menú Comidas, Desayunos y Legado Hidrocálido). */
+  i18n?: boolean;
 }
 
 const {
   title = 'APAPACHO | Cocina de Autor e Hidrocálida en el Barrio del Encino, Aguascalientes',
   description = 'Un abrazo al corazón en el histórico Barrio del Encino. Descubre nuestra cocina de autor hidrocálida, casona del siglo XVIII y túneles históricos en Aguascalientes. Reserva tu mesa por WhatsApp.',
+  i18n = false,
 } = Astro.props;
 
 const schemaOrg = {
@@ -53,6 +56,18 @@ const schemaOrg = {
   },
 };
 import { ClientRouter } from 'astro:transitions';
+
+// Compuerta anti-destello para páginas con selector de idioma: si el visitante
+// ya eligió un idioma distinto al español, oculta el body hasta que el script
+// i18n aplique la traducción (con red de seguridad de 1.5 s).
+const i18nGateScript =
+  "try{var l=localStorage.getItem('apapacho-lang');" +
+  "if(l&&l!=='es'&&['en','ja','fr','zh'].indexOf(l)>-1){" +
+  "document.documentElement.classList.add('i18n-loading');" +
+  "document.documentElement.lang=l==='zh'?'zh-Hans':l;" +
+  "setTimeout(function(){document.documentElement.classList.remove('i18n-loading')},1500)" +
+  "}}catch(e){}";
+const i18nGateStyle = 'html.i18n-loading body{visibility:hidden}';
 ---
 
 <!doctype html>
@@ -61,6 +76,15 @@ import { ClientRouter } from 'astro:transitions';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {
+      i18n && (
+        <>
+          {/* Evita el destello en español si el visitante ya eligió otro idioma */}
+          <script is:inline set:html={i18nGateScript} />
+          <style is:inline set:html={i18nGateStyle} />
+        </>
+      )
+    }
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#A6824C" />
