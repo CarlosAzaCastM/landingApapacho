@@ -26,23 +26,6 @@ const buildWhatsAppLink = (message: string): string =>
  */
 export const experiencesData: ExperienceItem[] = [
   {
-    id: "exp-edson-olivares-dic",
-    title: "Edson Olivares en Vivo",
-    subtitle: "Una Noche Única: Voz en Vivo + Cena | Viernes 04 de Diciembre",
-    slug: "edson-olivares-voz-en-vivo-cena",
-    description:
-      "Disfruta de una noche única con Edson Olivares cantando para ti en La Casona. Una velada especial que combina música en vivo con nuestra cocina de autor este viernes 04 de diciembre a las 8:00 PM en el Barrio del Encino.",
-    image: "/optimized/EdsonOlivares.webp",
-    imageFallback: "/EdsonOlivares.jpeg",
-    alt: "Flyer del evento Una Noche Única con Edson Olivares cantando en vivo acompañado de cena en Apapacho La Casona, viernes 4 de diciembre a las 8:00 PM en Aguascalientes",
-    order: 1,
-    active: true,
-    link: buildWhatsAppLink(
-      "¡Hola APAPACHO! Me gustaría reservar lugar para la noche de voz en vivo + cena con Edson Olivares este viernes 04 de diciembre a las 8:00 PM.",
-    ),
-    ctaLabel: "Reservar mi lugar",
-  },
-  {
     id: "exp-cuevas",
     title: "Cuevas",
     subtitle: "Experiencia Subterránea La Casona & Los Túneles",
@@ -52,7 +35,7 @@ export const experiencesData: ExperienceItem[] = [
     image: "/optimized/apapacho-subterraneo.webp",
     imageFallback: "/apapachoSubterraneo.JPG",
     alt: "Pareja disfrutando una velada íntima con vino en las cuevas y túneles subterráneos iluminados de La Casona Apapacho en Aguascalientes",
-    order: 2,
+    order: 1,
     active: true,
     link: buildWhatsAppLink(
       "¡Hola APAPACHO! Me gustaría conocer más y consultar disponibilidad para la experiencia Cuevas (Experiencia Subterránea La Casona & Los Túneles).",
@@ -69,12 +52,29 @@ export const experiencesData: ExperienceItem[] = [
     image: "/TourLeyendas.webp",
     imageFallback: "/TourLeyendas.webp",
     alt: "Patio central iluminado de noche con arcos y corredores históricos del siglo XVIII en La Casona Apapacho, escenario del Tour de Leyenda",
-    order: 3,
+    order: 2,
     active: true,
     link: buildWhatsAppLink(
       "¡Hola APAPACHO! Me gustaría recibir información sobre el Tour de Leyenda en La Casona.",
     ),
     ctaLabel: "Descubrir el Tour de Leyenda",
+  },
+  {
+    id: "exp-apapachate",
+    title: "Apapacha-te",
+    subtitle: "Numerología y Grafología con Postre y Bebida",
+    slug: "apapachate-numerologia-y-grafologia",
+    description:
+      "Regálate un momento de conexión y autoconocimiento en La Casona. Disfruta de una sesión de numerología y grafología acompañada de postre y bebida en un ambiente cálido e íntimo.",
+    image: "/optimized/numerologia.webp",
+    imageFallback: "/NUMEROLOGÍAA.jpg.jpg",
+    alt: "Dos mujeres realizando una dinámica de numerología y grafología en una mesa de madera en La Casona Apapacho, acompañadas de postres y bebidas en jarritos de barro",
+    order: 3,
+    active: true,
+    link: buildWhatsAppLink(
+      "¡Hola APAPACHO! Me gustaría recibir información y consultar disponibilidad para la experiencia Apapacha-te (Numerología y grafología con postre y bebida).",
+    ),
+    ctaLabel: "Envíanos mensaje",
   },
   {
     id: "exp-eventos-personalizados",
